@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Tadawi Owner",
+    "slug": "tadawi-owner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "tadawiowner",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tadawi.owner"
+    },
+    "android": {
+      "package": "com.tadawi.owner",
+      "adaptiveIcon": {
+        "backgroundColor": "#1e3a5f"
+      }
+    },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "extra": {
+      "apiUrl": "http://10.0.2.2:3780"
+    }
+  }
+}

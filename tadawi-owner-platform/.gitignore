@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.expo/
+*.hbc
+.env
+backend/dist/
+mobile/dist/
+node_modules/

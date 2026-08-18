@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tadawi.dev/contracts/branch-summary.schema.json",
+  "title": "DailyBranchSummary",
+  "type": "object",
+  "required": [
+    "organizationId", "branchId", "businessDate",
+    "revenue", "expenses", "netRevenue", "schemaVersion", "generatedAt"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "organizationId": { "type": "string", "maxLength": 128 },
+    "branchId": { "type": "string", "maxLength": 128 },
+    "businessDate": { "type": "string", "format": "date" },
+    "revenue": { "type": "number" },
+    "expenses": { "type": "number" },
+    "netRevenue": { "type": "number" },
+    "casesCount": { "type": "integer", "minimum": 0 },
+    "appointmentsCount": { "type": "integer", "minimum": 0 },
+    "customersCount": { "type": "integer", "minimum": 0 },
+    "newCustomersCount": { "type": "integer", "minimum": 0 },
+    "cashAmount": { "type": "number" },
+    "cardAmount": { "type": "number" },
+    "transferAmount": { "type": "number" },
+    "otherPaymentAmount": { "type": "number" },
+    "discountAmount": { "type": "number" },
+    "taxAmount": { "type": "number" },
+    "employeesPresent": { "type": "integer", "minimum": 0 },
+    "employeesAbsent": { "type": "integer", "minimum": 0 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "sourceRevision": { "type": "string" }
+  }
+}
