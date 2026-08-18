@@ -19,16 +19,18 @@ NajjarTech/{centerName}/Branches/{branchName}/Operational/*.json
 
 الملفات: `cases.json`, `expenses.json`, `bookings.json`, `clients.json`, `doctors.json`, `inventory-items.json`, `attendance.json`
 
-## البناء
+## البناء (APK يعمل بدون Metro)
 
 ```bash
 cd tadawi-owner-platform/mobile
 npm install
-npx expo prebuild --platform android
-cd android && ./gradlew assembleDebug
+npx expo prebuild --platform android --no-install
+npm run build:apk
 ```
 
-APK: `android/app/build/outputs/apk/debug/app-debug.apk`
+APK: `android/app/build/outputs/apk/release/app-release.apk`
+
+**مهم:** لا تستخدم `assembleDebug` للتوزيع — debug APK يحتاج Metro شغّال. استخدم `assembleRelease`.
 
 ## ملاحظات
 
