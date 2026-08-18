@@ -1,5 +1,9 @@
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Text } from 'react-native';
+
+function TabIcon({ label, color }: { label: string; color: string }) {
+  return <Text style={{ color, fontSize: 18 }}>{label}</Text>;
+}
 
 export default function TabLayout() {
   return (
@@ -14,35 +18,35 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'الرئيسية',
-          tabBarIcon: ({ color, size }) => <Ionicons name="home" size={size} color={color} />,
+          tabBarIcon: ({ color }) => <TabIcon label="⌂" color={color} />,
         }}
       />
       <Tabs.Screen
         name="reports"
         options={{
           title: 'التقارير',
-          tabBarIcon: ({ color, size }) => <Ionicons name="bar-chart" size={size} color={color} />,
+          tabBarIcon: ({ color }) => <TabIcon label="▤" color={color} />,
         }}
       />
       <Tabs.Screen
         name="branches"
         options={{
           title: 'الفروع',
-          tabBarIcon: ({ color, size }) => <Ionicons name="business" size={size} color={color} />,
+          tabBarIcon: ({ color }) => <TabIcon label="▣" color={color} />,
         }}
       />
       <Tabs.Screen
         name="alerts"
         options={{
           title: 'التنبيهات',
-          tabBarIcon: ({ color, size }) => <Ionicons name="notifications" size={size} color={color} />,
+          tabBarIcon: ({ color }) => <TabIcon label="!" color={color} />,
         }}
       />
       <Tabs.Screen
         name="more"
         options={{
           title: 'المزيد',
-          tabBarIcon: ({ color, size }) => <Ionicons name="menu" size={size} color={color} />,
+          tabBarIcon: ({ color }) => <TabIcon label="≡" color={color} />,
         }}
       />
     </Tabs>

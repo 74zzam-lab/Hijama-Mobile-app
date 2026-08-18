@@ -1,30 +1,12 @@
 import 'react-native-gesture-handler';
-import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import * as SplashScreen from 'expo-splash-screen';
-import { I18nManager } from 'react-native';
 import { AuthProvider } from '../src/auth/AuthContext';
 import { ErrorBoundary } from '../src/components/ErrorBoundary';
 
-SplashScreen.preventAutoHideAsync().catch(() => {});
-
-try {
-  I18nManager.allowRTL(true);
-  if (!I18nManager.isRTL) {
-    I18nManager.forceRTL(true);
-  }
-} catch {
-  /* RTL setup is best-effort */
-}
-
 export default function RootLayout() {
-  useEffect(() => {
-    SplashScreen.hideAsync().catch(() => {});
-  }, []);
-
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

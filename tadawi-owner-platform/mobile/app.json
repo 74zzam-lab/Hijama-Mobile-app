@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tadawi Owner",
     "slug": "tadawi-owner",
-    "version": "1.0.0",
+    "version": "1.0.3",
     "orientation": "portrait",
     "scheme": "tadawiowner",
     "userInterfaceStyle": "automatic",
@@ -13,6 +13,7 @@
     },
     "android": {
       "package": "com.tadawi.owner",
+      "supportsRtl": true,
       "adaptiveIcon": {
         "backgroundColor": "#1e3a5f"
       }

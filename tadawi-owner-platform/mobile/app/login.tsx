@@ -17,15 +17,25 @@ import { useAuth } from '../src/auth/AuthContext';
 import { getAccessToken, isBiometricEnabled, setBiometricEnabled } from '../src/storage/secure';
 import { DRIVE_SCOPES, GOOGLE_WEB_CLIENT_ID } from '../src/drive/googleAuth';
 import { saveCenterId } from '../src/drive/dataStore';
+import { BootScreen } from '../src/components/BootScreen';
 
-WebBrowser.maybeCompleteAuthSession();
+try {
+  WebBrowser.maybeCompleteAuthSession();
+} catch {
+  /* ignore */
+}
 
-export default function LoginScreen() {
+function GoogleLoginPanel({
+  centerIdHint,
+  enableBio,
+  onError,
+}: {
+  centerIdHint: string;
+  enableBio: boolean;
+  onError: (msg: string) => void;
+}) {
   const { loginWithGoogle } = useAuth();
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [enableBio, setEnableBio] = useState(false);
-  const [centerIdHint, setCenterIdHint] = useState('');
 
   const [request, response, promptAsync] = Google.useAuthRequest({
     webClientId: GOOGLE_WEB_CLIENT_ID,
@@ -37,50 +47,90 @@ export default function LoginScreen() {
     if (response?.type !== 'success') return;
     const accessToken = response.authentication?.accessToken;
     if (!accessToken) {
-      setError('لم يتم الحصول على رمز Google');
+      onError('لم يتم الحصول على رمز Google');
       setLoading(false);
       return;
     }
     (async () => {
-      if (centerIdHint.trim()) await saveCenterId(centerIdHint.trim());
-      const res = await loginWithGoogle(accessToken, response.authentication?.refreshToken);
-      setLoading(false);
-      if (!res.ok) {
-        setError(res.message || 'فشل الدخول');
-        return;
+      try {
+        if (centerIdHint.trim()) await saveCenterId(centerIdHint.trim());
+        const res = await loginWithGoogle(accessToken, response.authentication?.refreshToken);
+        setLoading(false);
+        if (!res.ok) {
+          onError(res.message || 'فشل الدخول');
+          return;
+        }
+        if (enableBio) await setBiometricEnabled(true);
+        router.replace('/(tabs)/index');
+      } catch (e) {
+        setLoading(false);
+        onError((e as Error).message || 'فشل الدخول');
       }
-    if (enableBio) await setBiometricEnabled(true);
-    router.replace('/(tabs)/index');
     })();
   }, [response]);
 
   const onGoogleLogin = async () => {
     setLoading(true);
-    setError('');
+    onError('');
     if (!request) {
-      setError('جاري تجهيز Google...');
+      onError('جاري تجهيز Google...');
       setLoading(false);
       return;
     }
-    const result = await promptAsync();
-    if (result?.type !== 'success') {
+    try {
+      const result = await promptAsync();
+      if (result?.type !== 'success') {
+        setLoading(false);
+        if (result?.type === 'error') onError('فشل تسجيل Google');
+      }
+    } catch (e) {
       setLoading(false);
-      if (result?.type === 'error') setError('فشل تسجيل Google');
+      onError((e as Error).message || 'فشل فتح Google');
     }
   };
 
+  return (
+    <TouchableOpacity style={styles.button} onPress={onGoogleLogin} disabled={loading}>
+      {loading ? (
+        <ActivityIndicator color="#fff" />
+      ) : (
+        <Text style={styles.buttonText}>تسجيل الدخول بحساب Google</Text>
+      )}
+    </TouchableOpacity>
+  );
+}
+
+export default function LoginScreen() {
+  const [error, setError] = useState('');
+  const [enableBio, setEnableBio] = useState(false);
+  const [centerIdHint, setCenterIdHint] = useState('');
+  const [showGoogle, setShowGoogle] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setShowGoogle(true), 300);
+    return () => clearTimeout(t);
+  }, []);
+
   const onBiometric = async () => {
-    const enabled = await isBiometricEnabled();
-    const token = await getAccessToken();
-    if (!enabled || !token) {
-      setError('فعّل البصمة بعد تسجيل دخول ناجح');
-      return;
+    try {
+      const enabled = await isBiometricEnabled();
+      const token = await getAccessToken();
+      if (!enabled || !token) {
+        setError('فعّل البصمة بعد تسجيل دخول ناجح');
+        return;
+      }
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: 'فتح تداوي Owner',
+      });
+      if (result.success) router.replace('/(tabs)/index');
+    } catch {
+      setError('البصمة غير متاحة على هذا الجهاز');
     }
-    const result = await LocalAuthentication.authenticateAsync({
-      promptMessage: 'فتح تداوي Owner',
-    });
-    if (result.success) router.replace('/(tabs)/index');
   };
+
+  if (!showGoogle) {
+    return <BootScreen label="جاري تجهيز التطبيق..." />;
+  }
 
   return (
     <View style={styles.container}>
@@ -102,13 +152,7 @@ export default function LoginScreen() {
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      <TouchableOpacity style={styles.button} onPress={onGoogleLogin} disabled={loading}>
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>تسجيل الدخول بحساب Google</Text>
-        )}
-      </TouchableOpacity>
+      <GoogleLoginPanel centerIdHint={centerIdHint} enableBio={enableBio} onError={setError} />
 
       <TouchableOpacity style={styles.bioButton} onPress={onBiometric}>
         <Text style={styles.bioText}>استخدام البصمة</Text>
@@ -120,7 +164,7 @@ export default function LoginScreen() {
       </View>
 
       <Text style={styles.footer}>
-        الإصدار {Constants.expoConfig?.version || '1.0.0'} · مصدر البيانات: Drive
+        الإصدار {Constants.expoConfig?.version || '1.0.3'} · مصدر البيانات: Drive
       </Text>
     </View>
   );
