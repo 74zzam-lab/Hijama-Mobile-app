@@ -5,6 +5,21 @@ import { getAccessToken, clearTokens } from '../storage/secure';
 import { clearDriveData, refreshDriveData } from '../drive/dataStore';
 import type { Branch, Organization } from '../types';
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    promise
+      .then((v) => {
+        clearTimeout(timer);
+        resolve(v);
+      })
+      .catch((e) => {
+        clearTimeout(timer);
+        reject(e);
+      });
+  });
+}
+
 interface AuthState {
   ready: boolean;
   authed: boolean;
@@ -35,20 +50,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   useEffect(() => {
+    let cancelled = false;
+
     (async () => {
-      const token = await getAccessToken();
-      if (token) {
-        try {
-          await refreshDriveData();
-          setAuthed(true);
-          await refreshOrg();
-        } catch {
-          await clearTokens();
-          clearDriveData();
-        }
-      }
+      // Never block first paint on Drive sync or SecureStore
       setReady(true);
+
+      try {
+        const token = await withTimeout(getAccessToken(), 5000);
+        if (!token || cancelled) return;
+
+        setAuthed(true);
+        refreshDriveData()
+          .then(() => {
+            if (!cancelled) return refreshOrg();
+          })
+          .catch(async () => {
+            await clearTokens();
+            clearDriveData();
+            if (!cancelled) setAuthed(false);
+          });
+      } catch {
+        /* no saved session */
+      }
     })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const loginWithGoogle = async (accessToken: string, refreshToken?: string) => {

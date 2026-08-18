@@ -49,8 +49,8 @@ export default function LoginScreen() {
         setError(res.message || 'فشل الدخول');
         return;
       }
-      if (enableBio) await setBiometricEnabled(true);
-      router.replace('/(tabs)');
+    if (enableBio) await setBiometricEnabled(true);
+    router.replace('/(tabs)/index');
     })();
   }, [response]);
 
@@ -79,7 +79,7 @@ export default function LoginScreen() {
     const result = await LocalAuthentication.authenticateAsync({
       promptMessage: 'فتح تداوي Owner',
     });
-    if (result.success) router.replace('/(tabs)');
+    if (result.success) router.replace('/(tabs)/index');
   };
 
   return (

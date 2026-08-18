@@ -4,10 +4,10 @@ APK files are **not committed** (too large for git). Download from GitHub Releas
 
 | Release | File | Description |
 |---------|------|-------------|
-| [v1.0.1-drive-direct](https://github.com/74zzam-lab/Hijama-Mobile-app/releases/tag/v1.0.1-drive-direct) | `tadawi-owner-drive-v1.0.1-release.apk` | **Fixed** standalone APK (JS bundle embedded, no Metro) |
-| [v1.0.0-drive-direct](https://github.com/74zzam-lab/Hijama-Mobile-app/releases/tag/v1.0.0-drive-direct) | (deprecated debug build — needs Metro) | Do not use |
+| [v1.0.2-drive-direct](https://github.com/74zzam-lab/Hijama-Mobile-app/releases/tag/v1.0.2-drive-direct) | `tadawi-owner-drive-v1.0.2-release.apk` | **Fixed** white screen on launch |
+| [v1.0.1-drive-direct](https://github.com/74zzam-lab/Hijama-Mobile-app/releases/tag/v1.0.1-drive-direct) | (blank screen bug) | Do not use |
 
-SHA256 (v1.0.1): `3afb9c9333310352609885188c0ce3a3aacb9c05de37ecf39d0fe3a687fe55ce`
+SHA256 (v1.0.2): see release page
 
 ## Rebuild standalone APK
 
