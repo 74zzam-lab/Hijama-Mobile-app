@@ -366,4 +366,48 @@ export async function dataRoutes(app: FastifyInstance) {
       return reply.status(401).send(apiError(err.code || 'UNAUTHORIZED', err.message || 'Unauthorized'));
     }
   });
+
+  app.get('/api/v1/notifications/prefs', async (req, reply) => {
+    try {
+      const ctx = requireOwner(req);
+      const res = await query(
+        `SELECT * FROM owner_notification_prefs WHERE owner_account_id = $1`,
+        [ctx.ownerAccountId],
+      );
+      return apiSuccess(res.rows[0] || {}, { schemaVersion: 1, organizationId: ctx.organizationId });
+    } catch (e: unknown) {
+      const err = e as { code?: string; message?: string };
+      return reply.status(401).send(apiError(err.code || 'UNAUTHORIZED', err.message || 'Unauthorized'));
+    }
+  });
+
+  app.put('/api/v1/notifications/prefs', async (req, reply) => {
+    try {
+      const ctx = requireOwner(req);
+      const body = req.body as Record<string, unknown>;
+      await query(
+        `UPDATE owner_notification_prefs SET
+          branch_sync_delayed = COALESCE($2, branch_sync_delayed),
+          sales_threshold = COALESCE($3, sales_threshold),
+          sales_threshold_amount = COALESCE($4, sales_threshold_amount),
+          low_stock = COALESCE($5, low_stock),
+          license_expiring = COALESCE($6, license_expiring),
+          device_offline = COALESCE($7, device_offline)
+         WHERE owner_account_id = $1`,
+        [
+          ctx.ownerAccountId,
+          body.branchSyncDelayed,
+          body.salesThreshold,
+          body.salesThresholdAmount,
+          body.lowStock,
+          body.licenseExpiring,
+          body.deviceOffline,
+        ],
+      );
+      return apiSuccess({ updated: true }, { schemaVersion: 1, organizationId: ctx.organizationId });
+    } catch (e: unknown) {
+      const err = e as { code?: string; message?: string };
+      return reply.status(401).send(apiError(err.code || 'UNAUTHORIZED', err.message || 'Unauthorized'));
+    }
+  });
 }

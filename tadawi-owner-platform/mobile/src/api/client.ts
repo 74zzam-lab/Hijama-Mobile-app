@@ -61,5 +61,8 @@ export const api = {
   devices: () => request('/api/v1/devices'),
   license: () => request('/api/v1/license'),
   alerts: () => request('/api/v1/alerts'),
+  notificationPrefs: () => request('/api/v1/notifications/prefs'),
+  updateNotificationPrefs: (prefs: Record<string, unknown>) =>
+    request('/api/v1/notifications/prefs', { method: 'PUT', body: JSON.stringify(prefs) }),
   clearSession: clearTokens,
 };

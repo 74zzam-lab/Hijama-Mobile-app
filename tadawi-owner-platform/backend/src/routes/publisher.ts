@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { verifyPublisherKey } from '../auth/crypto.js';
 import { query } from '../db/pool.js';
 import { apiError, apiSuccess } from '../http/context.js';
+import { evaluateAlerts } from '../services/alerts.js';
 
 export async function publisherRoutes(app: FastifyInstance) {
   app.post('/api/v1/publisher/snapshot', async (req, reply) => {
@@ -147,6 +148,12 @@ export async function publisherRoutes(app: FastifyInstance) {
           payload.expiresAt,
         ],
       );
+    }
+
+    try {
+      await evaluateAlerts(orgId);
+    } catch {
+      /* non-blocking */
     }
 
     return apiSuccess({ accepted: true, reportType }, {

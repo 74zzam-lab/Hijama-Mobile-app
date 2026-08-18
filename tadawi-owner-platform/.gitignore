@@ -5,4 +5,8 @@ dist/
 .env
 backend/dist/
 mobile/dist/
+mobile/android/
+mobile/ios/
+artifacts/*.apk
+!artifacts/README.md
 node_modules/
