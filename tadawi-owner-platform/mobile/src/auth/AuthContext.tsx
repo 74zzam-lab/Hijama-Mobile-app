@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
-import { getAccessToken } from '../storage/secure';
+import { loginWithGoogleTokens } from '../api/driveProvider';
+import { getAccessToken, clearTokens } from '../storage/secure';
+import { clearDriveData, refreshDriveData } from '../drive/dataStore';
 import type { Branch, Organization } from '../types';
 
 interface AuthState {
@@ -10,9 +12,10 @@ interface AuthState {
   branches: Branch[];
   selectedBranchId: string;
   setSelectedBranchId: (id: string) => void;
-  login: (u: string, p: string) => Promise<{ ok: boolean; message?: string }>;
+  loginWithGoogle: (accessToken: string, refreshToken?: string) => Promise<{ ok: boolean; message?: string }>;
   logout: () => Promise<void>;
   refreshOrg: () => Promise<void>;
+  syncFromDrive: () => Promise<{ ok: boolean; message?: string }>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -35,24 +38,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       const token = await getAccessToken();
       if (token) {
-        setAuthed(true);
-        await refreshOrg();
+        try {
+          await refreshDriveData();
+          setAuthed(true);
+          await refreshOrg();
+        } catch {
+          await clearTokens();
+          clearDriveData();
+        }
       }
       setReady(true);
     })();
   }, []);
 
-  const login = async (username: string, password: string) => {
-    const res = await api.login(username, password);
-    if (!res.ok) return { ok: false, message: res.message || 'فشل الدخول' };
-    setAuthed(true);
-    await refreshOrg();
-    return { ok: true };
+  const loginWithGoogle = async (accessToken: string, refreshToken?: string) => {
+    try {
+      await loginWithGoogleTokens(accessToken, refreshToken);
+      setAuthed(true);
+      await refreshOrg();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, message: (e as Error).message || 'فشل الاتصال بـ Drive' };
+    }
+  };
+
+  const syncFromDrive = async () => {
+    try {
+      await refreshDriveData();
+      await refreshOrg();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, message: (e as Error).message || 'فشل التحديث' };
+    }
   };
 
   const logout = async () => {
     await api.logout();
-    await api.clearSession();
+    clearDriveData();
     setAuthed(false);
     setOrganization(null);
     setBranches([]);
@@ -67,9 +89,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       branches,
       selectedBranchId,
       setSelectedBranchId,
-      login,
+      loginWithGoogle,
       logout,
       refreshOrg,
+      syncFromDrive,
     }),
     [ready, authed, organization, branches, selectedBranchId],
   );

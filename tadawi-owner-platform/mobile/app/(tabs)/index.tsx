@@ -7,7 +7,7 @@ import type { DashboardData } from '../../src/types';
 import { cacheGet, cacheSet } from '../../src/storage/cache';
 
 export default function DashboardScreen() {
-  const { organization, selectedBranchId } = useAuth();
+  const { organization, selectedBranchId, syncFromDrive } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
   const [generatedAt, setGeneratedAt] = useState<string>();
   const [loading, setLoading] = useState(true);
@@ -18,6 +18,7 @@ export default function DashboardScreen() {
     setLoading(true);
     setError('');
     const branch = selectedBranchId === 'ALL' ? undefined : selectedBranchId;
+    await syncFromDrive();
     const res = await api.dashboard(branch);
     if (res.ok && res.data) {
       setData(res.data as DashboardData);
@@ -35,7 +36,7 @@ export default function DashboardScreen() {
       }
     }
     setLoading(false);
-  }, [selectedBranchId]);
+  }, [selectedBranchId, syncFromDrive]);
 
   useEffect(() => {
     load();
