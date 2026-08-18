@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Tadawi Owner",
+    "slug": "tadawi-owner",
+    "version": "1.0.3",
+    "orientation": "portrait",
+    "scheme": "tadawiowner",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": false,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tadawi.owner"
+    },
+    "android": {
+      "package": "com.tadawi.owner",
+      "supportsRtl": true,
+      "adaptiveIcon": {
+        "backgroundColor": "#1e3a5f"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font"
+    ],
+    "extra": {
+      "googleWebClientId": "393099979986-nbt694pvof6bs7nslnug3ndh1k75mvfo.apps.googleusercontent.com",
+      "dataMode": "drive"
+    }
+  }
+}

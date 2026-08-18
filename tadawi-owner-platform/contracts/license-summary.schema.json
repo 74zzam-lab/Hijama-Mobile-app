@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tadawi.dev/contracts/license-summary.schema.json",
+  "title": "LicenseSummary",
+  "type": "object",
+  "required": ["schemaVersion", "package", "subscriptionStatus"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "licenseId": { "type": "string" },
+    "package": { "type": "string" },
+    "subscriptionStatus": { "type": "string", "enum": ["active", "expired", "grace", "unknown"] },
+    "expiresAt": { "type": "string", "format": "date-time" },
+    "branchLimit": { "type": "integer" },
+    "deviceLimit": { "type": "integer" },
+    "currentBranches": { "type": "integer" },
+    "currentDevices": { "type": "integer" },
+    "licenseStatus": { "type": "string" }
+  }
+}
