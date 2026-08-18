@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tadawi.dev/contracts/dashboard.schema.json",
+  "title": "DashboardSnapshot",
+  "type": "object",
+  "required": ["businessDate", "revenue", "expenses", "netRevenue", "schemaVersion"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "businessDate": { "type": "string", "format": "date" },
+    "revenue": { "type": "number" },
+    "expenses": { "type": "number" },
+    "netRevenue": { "type": "number" },
+    "casesCount": { "type": "integer", "minimum": 0 },
+    "billableCasesCount": { "type": "integer", "minimum": 0 },
+    "appointmentsCount": { "type": "integer", "minimum": 0 },
+    "newCustomersCount": { "type": "integer", "minimum": 0 },
+    "cashAmount": { "type": "number" },
+    "cardAmount": { "type": "number" },
+    "transferAmount": { "type": "number" },
+    "otherPaymentAmount": { "type": "number" },
+    "discountAmount": { "type": "number" },
+    "taxAmount": { "type": "number" },
+    "revenueLast7Days": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "revenue"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "revenue": { "type": "number" }
+        }
+      }
+    },
+    "revenueLast30Days": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "revenue"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "revenue": { "type": "number" }
+        }
+      }
+    },
+    "branchRanking": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["branchId", "revenue"],
+        "properties": {
+          "branchId": { "type": "string" },
+          "name": { "type": "string" },
+          "revenue": { "type": "number" }
+        }
+      }
+    },
+    "alerts": { "type": "array" },
+    "syncHealth": {
+      "type": "object",
+      "properties": {
+        "status": { "type": "string", "enum": ["healthy", "delayed", "offline", "unknown"] },
+        "lastReportAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

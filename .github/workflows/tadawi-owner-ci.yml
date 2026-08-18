@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'cursor/**']
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tadawi
+          POSTGRES_PASSWORD: tadawi
+          POSTGRES_DB: tadawi_owner
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: cd tadawi-owner-platform/backend && npm ci
+      - run: cd tadawi-owner-platform/backend && cp .env.example .env && npm run migrate && npm run seed
+      - run: cd tadawi-owner-platform/backend && npm test
+      - run: cd tadawi-owner-platform/backend && npm run build
+
+  windows-publisher:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node tadawi-extracted/Tadawi-Clinic-Production-cursor-v2-5-10-final-consolidation-cea9/electron/reporting/test-aggregator.js
+      - run: node tadawi-extracted/Tadawi-Clinic-Production-cursor-v2-5-10-final-consolidation-cea9/electron/reporting/test-bridge.js
+
+  roundtrip:
+    runs-on: ubuntu-latest
+    needs: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: cd tadawi-owner-platform/backend && npm ci && cp .env.example .env && npm run migrate && npm run seed
+      - run: cd tadawi-owner-platform/backend && npm run dev &
+      - run: sleep 3 && node tadawi-owner-platform/scripts/windows-publisher-roundtrip.js
+
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: cd tadawi-owner-platform/mobile && npm ci && npm run typecheck

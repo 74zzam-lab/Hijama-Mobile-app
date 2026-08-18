@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tadawi.dev/contracts/organization.schema.json",
+  "title": "Organization",
+  "type": "object",
+  "required": ["id", "name", "schemaVersion"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "maxLength": 128 },
+    "name": { "type": "string" },
+    "licenseId": { "type": "string" },
+    "package": { "type": "string" },
+    "subscriptionStatus": { "type": "string" },
+    "expiresAt": { "type": "string", "format": "date-time" }
+  }
+}
